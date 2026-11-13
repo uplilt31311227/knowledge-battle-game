@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>知識大亂鬥 貓狗大戰 Brag</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "NotoTC";
+        src: url("assets/NotoSansTC-VF.ttf");
+        font-weight: 100 900;
+      }
+      :root {
+        --bg1: #1a1a2e;
+        --bg2: #16213e;
+        --red: #ff6b6b;
+        --blue: #4a90ff;
+        --gold: #ffd700;
+        --green: #4caf50;
+        --ink: #ffffff;
+      }
+      body {
+        margin: 0;
+        background: #1a1a2e;
+        color: var(--ink);
+        font-family: "NotoTC", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      .sc {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        padding: 60px 120px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 80px;
+      }
+      .char {
+        flex: none;
+        display: block;
+        width: 520px;
+        height: 520px;
+        object-fit: contain;
+      }
+      .big {
+        font-size: 190px;
+        font-weight: 900;
+        line-height: 1.1;
+        margin: 0;
+        letter-spacing: 6px;
+        text-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+      }
+      .sub {
+        font-size: 60px;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.3;
+        text-align: center;
+      }
+      .vs {
+        display: block;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #ffdd33, #ffaa00);
+        color: #1a1a2e;
+        font-size: 96px;
+        font-weight: 900;
+        line-height: 200px;
+        text-align: center;
+        box-shadow: 0 0 60px rgba(255, 215, 0, 0.55);
+      }
+      .cat { color: var(--red); }
+      .dog { color: var(--blue); }
+      .gold { color: var(--gold); }
+
+      /* quiz */
+      .panel {
+        width: 1400px;
+        box-sizing: border-box;
+        padding: 56px 70px;
+        border-radius: 36px;
+        background: linear-gradient(180deg, rgba(60, 60, 100, 0.9), rgba(40, 40, 80, 0.95));
+        border: 3px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+      }
+      .q {
+        font-size: 76px;
+        font-weight: 800;
+        margin: 0 0 44px 0;
+        text-align: center;
+      }
+      .opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .opt {
+        display: block;
+        font-size: 58px;
+        font-weight: 700;
+        padding: 26px 36px;
+        border-radius: 22px;
+        background: linear-gradient(180deg, #5a5a7a, #4a4a6a);
+        text-align: left;
+      }
+      .fb {
+        font-size: 64px;
+        font-weight: 800;
+        color: #7dff8a;
+        text-align: center;
+        margin: 40px 0 0 0;
+        height: 80px;
+        line-height: 80px;
+      }
+
+      /* battle */
+      #s4bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.55;
+        filter: saturate(0.9);
+      }
+      .hud {
+        position: absolute;
+        top: 54px;
+        width: 700px;
+      }
+      .hud .nm {
+        font-size: 52px;
+        font-weight: 900;
+        margin: 0 0 10px 0;
+      }
+      .bar {
+        width: 100%;
+        height: 40px;
+        border-radius: 20px;
+        background: rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+        border: 3px solid #fff;
+        box-sizing: border-box;
+      }
+      .fill {
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform-origin: left center;
+      }
+      #hpCat { left: 90px; }
+      #hpDog { right: 90px; text-align: right; }
+      #hpDog .fill { transform-origin: right center; }
+      .abs {
+        position: absolute;
+        display: block;
+      }
+      #fx {
+        width: 420px;
+        height: 420px;
+        object-fit: contain;
+      }
+      #dmg {
+        font-size: 120px;
+        font-weight: 900;
+        color: var(--gold);
+        text-shadow: 0 6px 0 #000;
+        white-space: nowrap;
+      }
+      .cap {
+        position: absolute;
+        bottom: 60px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 64px;
+        font-weight: 900;
+        text-shadow: 0 5px 0 #000, 0 0 30px #000;
+      }
+
+      /* items */
+      .cards {
+        display: flex;
+        gap: 44px;
+        margin-top: 56px;
+      }
+      .card {
+        width: 380px;
+        box-sizing: border-box;
+        padding: 26px 26px 30px;
+        border-radius: 30px;
+        background: #fff;
+        color: #1a1a2e;
+        text-align: center;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+      .card img {
+        display: block;
+        width: 328px;
+        height: 328px;
+        object-fit: contain;
+        border-radius: 20px;
+      }
+      .card p {
+        margin: 14px 0 0 0;
+        font-size: 56px;
+        font-weight: 900;
+      }
+      .tag {
+        font-size: 42px;
+        font-weight: 700;
+        color: #b8c4ff;
+        margin: 0;
+        text-align: center;
+      }
+      .pill {
+        display: block;
+        font-size: 50px;
+        font-weight: 800;
+        padding: 14px 36px;
+        border-radius: 60px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 3px solid rgba(255, 255, 255, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="23.3">
+
+      <!-- S1 hook 0-3.2 -->
+      <section id="s1" class="clip" data-start="0" data-duration="3.2">
+        <div class="sc" id="s1in">
+          <div class="row">
+            <img id="s1cat" class="char" src="assets/cat_attack.png" alt="" />
+            <span id="s1vs" class="vs">VS</span>
+            <img id="s1dog" class="char" src="assets/dog_attack.png" alt="" />
+          </div>
+          <h1 id="s1t" class="big" style="margin-top: 10px">課堂搶答，開戰</h1>
+        </div>
+      </section>
+
+      <!-- S2 title 3.2-7.2 -->
+      <section id="s2" class="clip" data-start="3.2" data-duration="4">
+        <div class="sc" id="s2in">
+          <div class="row" style="gap: 60px">
+            <img id="s2cat" class="char" style="width:380px;height:380px" src="assets/cat_idle.png" alt="" />
+            <div style="text-align: center; white-space: nowrap">
+              <h1 id="s2a" class="big gold" style="font-size: 170px">知識大亂鬥</h1>
+              <h2 id="s2b" class="big" style="font-size: 130px; margin-top: 14px"><span class="cat">貓</span><span class="gold">狗</span>大戰</h2>
+            </div>
+            <img id="s2dog" class="char" style="width:380px;height:380px" src="assets/dog_idle.png" alt="" />
+          </div>
+          <p id="s2c" class="sub" style="margin-top: 20px">老師上傳題庫，全班分兩隊對戰</p>
+        </div>
+      </section>
+
+      <!-- S3 quiz 7.2-12.2 -->
+      <section id="s3" class="clip" data-start="7.2" data-duration="5">
+        <div class="sc" id="s3in">
+          <p id="s3tag" class="tag" style="margin-bottom: 26px">先答題</p>
+          <div id="s3panel" class="panel">
+            <p class="q">台灣最高的山是哪一座？</p>
+            <div class="opts">
+              <span id="oA" class="opt">A　阿里山</span>
+              <span id="oB" class="opt">B　合歡山</span>
+              <span id="oC" class="opt">C　雪山</span>
+              <span id="oD" class="opt">D　玉山</span>
+            </div>
+            <p id="s3fb" class="fb">答對了！獲得攻擊權！</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- S4 battle 12.2-16.7 -->
+      <section id="s4" class="clip" data-start="12.2" data-duration="4.5">
+        <div class="sc" id="s4in" style="padding: 0">
+          <img id="s4bg" src="assets/bg.png" alt="" />
+          <div id="hpCat" class="hud"><p class="nm cat">貓咪隊</p><div class="bar"><span class="fill" style="background: linear-gradient(90deg,#4caf50,#9be37a)"></span></div></div>
+          <div id="hpDog" class="hud"><p class="nm dog">狗狗隊</p><div class="bar"><span id="dogFill" class="fill" style="background: linear-gradient(90deg,#9be37a,#4caf50)"></span></div></div>
+          <img id="bCat" class="abs char" style="left: 150px; top: 330px; width: 480px; height: 480px" src="assets/cat_attack.png" alt="" />
+          <img id="bDog" class="abs char" style="right: 150px; top: 330px; width: 480px; height: 480px" src="assets/dog_idle.png" alt="" />
+          <img id="proj" class="abs" style="left: 520px; top: 480px; width: 200px; height: 200px; object-fit: contain" src="assets/cat_projectile.png" alt="" />
+          <img id="fx" class="abs" style="right: 190px; top: 380px" src="assets/effects_explosion.png" alt="" />
+          <div id="dmg" class="abs" style="right: 230px; top: 260px">-35 中心命中</div>
+          <div class="cap" id="s4cap">拖曳瞄準，調整力道，發射</div>
+        </div>
+      </section>
+
+      <!-- S5 items 16.7-20 -->
+      <section id="s5" class="clip" data-start="16.7" data-duration="3.3">
+        <div class="sc" id="s5in">
+          <h2 id="s5t" class="big" style="font-size: 120px">四種道具，局勢翻盤</h2>
+          <div class="cards">
+            <div class="card" id="k1"><img src="assets/items_double.png" alt="" /><p>加倍傷害</p></div>
+            <div class="card" id="k2"><img src="assets/items_heal.png" alt="" /><p>恢復血量</p></div>
+            <div class="card" id="k3"><img src="assets/items_shield.png" alt="" /><p>護盾</p></div>
+            <div class="card" id="k4"><img src="assets/items_bigWeapon.png" alt="" /><p>放大武器</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 outro 20-22.5 -->
+      <section id="s6" class="clip" data-start="20" data-duration="3.3">
+        <div class="sc" id="s6in">
+          <h1 id="s6a" class="big gold" style="font-size: 150px">知識大亂鬥</h1>
+          <p id="s6b" class="sub" style="margin-top: 26px">純前端，用瀏覽器打開就能玩</p>
+          <div class="row" style="gap: 28px; margin-top: 36px">
+            <span id="p1" class="pill">MIT 開源</span>
+            <span id="p2" class="pill">自備 CSV 題庫</span>
+            <span id="p3" class="pill">貓咪隊 VS 狗狗隊</span>
+          </div>
+        </div>
+      </section>
+      <audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="23.3" data-track-index="9" data-volume="0.8"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const IN = 0.4, OUT = 0.3;
+      function scene(id, start, dur) {
+        tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power2.out" }, start);
+        tl.to(id, { opacity: 0, duration: OUT, ease: "power1.in" }, start + dur - OUT);
+      }
+      tl.to("#s1in", { opacity: 0, duration: OUT, ease: "power1.in" }, 3.2 - OUT);
+      scene("#s2in", 3.2, 4);
+      scene("#s3in", 7.2, 5);
+      scene("#s4in", 12.2, 4.5);
+      scene("#s5in", 16.7, 3.3);
+      scene("#s6in", 20, 3.3);
+
+      // S1 hook
+      tl.fromTo("#s1cat", { x: -150 }, { x: 0, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#s1dog", { x: 150 }, { x: 0, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#s1vs", { scale: 0.6 }, { scale: 1, duration: 0.45, ease: "back.out(2.2)" }, 0);
+      tl.fromTo("#s1t", { y: 50 }, { y: 0, duration: 0.45, ease: "power3.out" }, 0);
+
+      // S2 title
+      tl.fromTo("#s2cat", { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 3.3);
+      tl.fromTo("#s2dog", { x: 200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 3.3);
+      tl.fromTo("#s2a", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, 3.45);
+      tl.fromTo("#s2b", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 3.85);
+      tl.fromTo("#s2c", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 4.1);
+
+      // S3 quiz
+      tl.fromTo("#s3tag", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 7.4);
+      tl.fromTo("#s3panel", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 7.35);
+      ["#oA", "#oB", "#oC", "#oD"].forEach((o, i) => {
+        tl.fromTo(o, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 7.9 + i * 0.18);
+      });
+      tl.to("#oD", { background: "linear-gradient(180deg,#4CAF50,#388E3C)", scale: 1.05, duration: 0.25, ease: "back.out(2)" }, 9.7);
+      tl.to(["#oA", "#oB", "#oC"], { opacity: 0.35, duration: 0.3 }, 9.7);
+      tl.fromTo("#s3fb", { y: 20, opacity: 0, scale: 0.8 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 9.85);
+
+      // S4 battle
+      tl.set("#fx", { opacity: 0, scale: 0.3 }, 12.2);
+      tl.set("#dmg", { opacity: 0 }, 12.2);
+      tl.set("#proj", { opacity: 0 }, 12.2);
+      tl.fromTo("#hpCat", { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 12.3);
+      tl.fromTo("#hpDog", { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 12.3);
+      tl.fromTo("#bCat", { x: -300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 12.3);
+      tl.fromTo("#bDog", { x: 300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 12.3);
+      tl.fromTo("#s4cap", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 12.6);
+      tl.set("#proj", { opacity: 1 }, 13.4);
+      tl.fromTo("#proj", { x: 0, rotation: -20 }, { x: 760, rotation: 340, duration: 0.8, ease: "none" }, 13.4);
+      tl.fromTo("#proj", { y: 0 }, { y: -170, duration: 0.4, ease: "power2.out" }, 13.4);
+      tl.to("#proj", { y: 20, duration: 0.4, ease: "power2.in" }, 13.8);
+      tl.set("#proj", { opacity: 0 }, 14.2);
+      tl.to("#fx", { opacity: 1, scale: 1.1, duration: 0.2, ease: "back.out(2)" }, 14.2);
+      tl.to("#fx", { opacity: 0, duration: 0.4 }, 14.7);
+      tl.to("#bDog", { x: 40, duration: 0.06, yoyo: true, repeat: 5, ease: "none" }, 14.2);
+      tl.to("#dogFill", { scaleX: 0.65, duration: 0.4, ease: "power2.out" }, 14.25);
+      tl.fromTo("#dmg", { y: 30, opacity: 0, scale: 0.6 }, { y: 0, opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 14.3);
+
+      // S5 items
+      tl.fromTo("#s5t", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 16.8);
+      ["#k1", "#k2", "#k3", "#k4"].forEach((k, i) => {
+        tl.fromTo(k, { y: 120, opacity: 0, scale: 0.85 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, 17.15 + i * 0.3);
+      });
+
+      // S6 outro
+      tl.fromTo("#s6a", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.8)" }, 20.05);
+      tl.fromTo("#s6b", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 20.4);
+      ["#p1", "#p2", "#p3"].forEach((p, i) => {
+        tl.fromTo(p, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, 20.6 + i * 0.15);
+      });
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
