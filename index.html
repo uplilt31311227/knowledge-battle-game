@@ -28,8 +28,10 @@
                 <img src="assets/dog/idle.png" alt="狗狗" class="title-character right">
             </div>
             <div class="upload-section">
-                <p>請上傳 CSV 題庫檔案 (.csv)</p>
-                <p class="hint">支援 Blooket 匯出格式</p>
+                <p id="preset-title" class="preset-only preset-title"></p>
+                <p class="upload-only"><a class="lessons-link" href="lessons.html">📚 選國高中國文課次，直接開打</a></p>
+                <p class="upload-only">或上傳自己的 CSV 題庫 (.csv)</p>
+                <p class="hint upload-only">支援 Blooket 匯出格式</p>
 
                 <!-- 設定選項（水平排列） -->
                 <div class="settings-row">
@@ -82,11 +84,12 @@
 
                 <!-- 上傳區域 -->
                 <div class="upload-area">
-                    <label for="excel-upload" class="upload-btn">
+                    <label for="excel-upload" class="upload-btn upload-only">
                         📁 選擇檔案
                     </label>
                     <input type="file" id="excel-upload" accept=".csv" hidden>
                     <span id="file-name" class="file-name"></span>
+                    <a class="upload-btn preset-only" href="lessons.html">換一課</a>
                 </div>
                 <p id="upload-error" class="error-msg"></p>
             </div>
@@ -181,6 +184,7 @@
             <h2 id="winner-text">🏆 勝利者</h2>
             <p id="winner-team"></p>
             <button id="restart-btn" class="main-btn">再玩一局</button>
+            <a class="main-btn preset-only" href="lessons.html">換一課</a>
         </div>
     </div>
 

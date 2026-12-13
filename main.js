@@ -1218,35 +1218,7 @@ class Game {
                     console.log('CSV 解析完成，共', results.data.length, '列');
                     const rows = results.data;
 
-                    // Blooket CSV 格式：前兩列為標題，資料從第三列開始
-                    // 欄位：Question #, Question Text, Answer 1, Answer 2, Answer 3, Answer 4, Time Limit, Correct Answer(s)
-                    const answerNumToLetter = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
-
-                    this.questions = [];
-                    for (let i = 2; i < rows.length; i++) {
-                        const row = rows[i];
-                        if (!row || !row[1]) continue;
-
-                        const questionText = (row[1] || '').trim();
-                        const answer1 = (row[2] || '').trim();
-                        const answer2 = (row[3] || '').trim();
-                        const answer3 = (row[4] || '').trim();
-                        const answer4 = (row[5] || '').trim();
-                        const correctNum = (row[7] || '').toString().trim();
-
-                        if (!questionText || !correctNum) continue;
-
-                        this.questions.push({
-                            question: questionText,
-                            options: {
-                                A: answer1,
-                                B: answer2,
-                                C: answer3,
-                                D: answer4
-                            },
-                            answer: answerNumToLetter[correctNum] || correctNum.toUpperCase()
-                        });
-                    }
+                    this.questions = this.rowsToQuestions(rows);
 
                     console.log('解析到', this.questions.length, '題');
 
@@ -1272,6 +1244,78 @@ class Game {
                 fileNameEl.textContent = '';
             }
         });
+    }
+
+    // Blooket CSV 格式：前兩列為標題，資料從第三列開始
+    // 欄位：Question #, Question Text, Answer 1, Answer 2, Answer 3, Answer 4, Time Limit, Correct Answer(s)
+    rowsToQuestions(rows) {
+        const answerNumToLetter = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+        const questions = [];
+        for (let i = 2; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || !row[1]) continue;
+
+            const questionText = (row[1] || '').trim();
+            const correctNum = (row[7] || '').toString().trim();
+            if (!questionText || !correctNum) continue;
+
+            questions.push({
+                question: questionText,
+                options: {
+                    A: (row[2] || '').trim(),
+                    B: (row[3] || '').trim(),
+                    C: (row[4] || '').trim(),
+                    D: (row[5] || '').trim()
+                },
+                answer: answerNumToLetter[correctNum] || correctNum.toUpperCase()
+            });
+        }
+        return questions;
+    }
+
+    // 從選課頁進來（index.html?lesson=課次&kind=題型）時，直接載入內建題庫
+    async loadPresetLesson() {
+        const params = new URLSearchParams(location.search);
+        const id = params.get('lesson');
+        if (!id) return;
+
+        const kinds = { zixing: ['字音字形'], guoxue: ['國學課文'], mix: ['字音字形', '國學課文'] }[params.get('kind')]
+            || ['字音字形', '國學課文'];
+        const fileNameEl = document.getElementById('file-name');
+        const errorEl = document.getElementById('upload-error');
+        document.body.classList.add('preset');
+        fileNameEl.textContent = '⏳ 正在載入題目...';
+
+        try {
+            const getFile = async (path) => {
+                const res = await fetch(path, { cache: 'no-cache' });
+                if (!res.ok) throw new Error(`${path} ${res.status}`);
+                return res;
+            };
+            const volumes = await (await getFile('題庫/index.json')).json();
+            const volume = volumes.find(v => v.lessons.some(l => l.id === id));
+            if (!volume) throw new Error(`沒有這一課：${id}`);
+            const lesson = volume.lessons.find(l => l.id === id);
+
+            const sets = await Promise.all(kinds.map(async kind => {
+                const res = await getFile(`題庫/${volume.stage}/${volume.volume}/${id}-${kind}.csv`);
+                return this.rowsToQuestions(Papa.parse(await res.text(), { skipEmptyLines: true }).data);
+            }));
+            // 混合時依各類題數比例交錯，選「依檔案順序」也不會同類連續出完
+            this.questions = sets
+                .flatMap(set => set.map((q, i) => ({ q, at: (i + 0.5) / set.length })))
+                .sort((a, b) => a.at - b.at)
+                .map(x => x.q);
+            if (!this.questions.length) throw new Error('題庫是空的');
+
+            document.getElementById('preset-title').textContent = `〈${lesson.title}〉`;
+            fileNameEl.textContent = `${kinds.join('＋')}，共 ${this.questions.length} 題`;
+            document.getElementById('start-btn').disabled = false;
+        } catch (err) {
+            console.error('內建題庫載入失敗:', err);
+            fileNameEl.textContent = '';
+            errorEl.textContent = '❌ 題目沒有載入成功。請檢查網路後重新整理，或按「換一課」重選。';
+        }
     }
 
     shuffleQuestions() {
@@ -3102,4 +3146,5 @@ class Game {
 // ==================== 啟動遊戲 ====================
 window.addEventListener('DOMContentLoaded', () => {
     window.game = new Game();
+    window.game.loadPresetLesson();
 });

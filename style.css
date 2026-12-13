@@ -325,6 +325,40 @@ html, body {
     letter-spacing: 2px;
 }
 
+a.main-btn, a.upload-btn {
+    display: inline-block;
+    text-decoration: none;
+}
+
+/* 從選課頁進來時（body.preset）隱藏上傳、顯示課名與「換一課」 */
+body:not(.preset) .preset-only,
+body.preset .upload-only {
+    display: none;
+}
+
+.upload-section > .preset-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #ffd700;
+}
+
+body.preset .file-name {
+    font-size: 1.3rem;
+}
+
+.lessons-link {
+    display: inline-block;
+    padding: 10px 25px;
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #222;
+    background: #ffd700;
+    border-radius: 10px;
+    text-decoration: none;
+    text-shadow: none;
+}
+
 .main-btn:disabled {
     background: linear-gradient(180deg, #666 0%, #555 100%);
     border-color: #777;
@@ -676,5 +710,22 @@ html, body {
     .item-icon {
         width: 40px;
         height: 40px;
+    }
+}
+
+/* ===== 教室大屏：設定卡、選陣營與題目視窗放大，後排也看得清楚 ===== */
+@media (min-width: 1600px) and (min-height: 850px) {
+    .init-container,
+    .team-container,
+    .modal-content {
+        zoom: 1.5;
+    }
+}
+
+@media (min-width: 3000px) and (min-height: 1700px) {
+    .init-container,
+    .team-container,
+    .modal-content {
+        zoom: 2.8;
     }
 }

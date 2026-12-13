@@ -18,6 +18,8 @@ tags:
 
 **正式網址**：https://uplilt31311227.github.io/knowledge-battle-game/
 
+**選課頁（教師用）**：https://uplilt31311227.github.io/knowledge-battle-game/lessons.html
+
 **GitHub Repo**：https://github.com/uplilt31311227/knowledge-battle-game
 
 ## 部署方式
