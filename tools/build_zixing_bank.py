@@ -23,6 +23,7 @@ DATA88 = BRAND + "/tools/shending88/data/"
 N_SOUND, N_SHAPE, N_FIX = 10, 6, 4
 TONES = "ˊˇˋ"
 SKIP = {("8上-02-古詩選", "脈"), ("3-05-散戲", "楞")}   # 課本讀音與 88 年審訂表不同，不出題
+BAN = {("嗜", "噬")}      # （正解, 誘答）：誘答代入也勉強說得通
 SWAP = [("ㄓ", "ㄗ"), ("ㄔ", "ㄘ"), ("ㄕ", "ㄙ"), ("ㄋ", "ㄌ"), ("ㄈ", "ㄏ"), ("ㄅ", "ㄆ"), ("ㄉ", "ㄊ"),
         ("ㄍ", "ㄎ"), ("ㄐ", "ㄑ"), ("ㄑ", "ㄒ"), ("ㄓ", "ㄔ"), ("ㄗ", "ㄘ"), ("ㄣ", "ㄥ"), ("ㄢ", "ㄤ"),
         ("ㄛ", "ㄨㄛ"), ("ㄟ", "ㄞ"), ("ㄡ", "ㄠ"), ("ㄜ", "ㄛ"), ("ㄝ", "ㄚ"), ("ㄧ", "ㄩ"), ("ㄨ", "ㄩ"), ("ㄜ", "ㄚ"), ("ㄧㄠ", "ㄠ"), ("ㄨㄟ", "ㄟ")]
@@ -144,7 +145,7 @@ def build(folder, d):
             break
         if readings[ch] and zy not in readings[ch]:
             print(f"  ⚠ {folder} {word} {zy} 不在審訂表 {readings[ch]}（通假音可，其餘請查）")
-        kin = list({z for g in shape_groups if ch in [c for c, _ in g] for c, z in g if c != ch})
+        kin = sorted({z for g in shape_groups if ch in [c for c, _ in g] for c, z in g if c != ch})
         opts = sound_options(ch, zy, kin, rng)
         if opts:
             out.append(("字音", f"【字音】{word}", zy, opts))
@@ -155,7 +156,7 @@ def build(folder, d):
         rng.shuffle(kin)
         opts = []
         for c in kin + rest + [c for c, _ in sum(groups, [])]:
-            if c != x["ans"] and c not in opts:
+            if c != x["ans"] and c not in opts and (x["ans"], c) not in BAN:
                 opts.append(c)
             if len(opts) == 3:
                 break
