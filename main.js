@@ -974,12 +974,14 @@ class Game {
     setupCanvas() {
         // 設定 Canvas 為全螢幕
         const resize = () => {
-            this.canvas.width = window.innerWidth;
-            this.canvas.height = window.innerHeight;
+            const { width, height } = Landscape.size();   // 手機直立時頁面會轉成橫向
+            this.canvas.width = width;
+            this.canvas.height = height;
             this._wallBoundsCache = null;  // 清除圍牆邊界快取
             this.updatePlayerPositions();
         };
         window.addEventListener('resize', resize);
+        window.addEventListener('landscapechange', resize);
         resize();
     }
 
@@ -1113,17 +1115,9 @@ class Game {
     setupCanvasEvents() {
         // 統一處理觸控和滑鼠事件
         const getPointerPos = (e) => {
-            const rect = this.canvas.getBoundingClientRect();
-            if (e.touches) {
-                return {
-                    x: e.touches[0].clientX - rect.left,
-                    y: e.touches[0].clientY - rect.top
-                };
-            }
-            return {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top
-            };
+            // 畫布鋪滿畫面，座標只需換算頁面旋轉
+            const p = e.touches ? e.touches[0] : e;
+            return Landscape.toLocal(p.clientX, p.clientY);
         };
 
         // 開始拖拽

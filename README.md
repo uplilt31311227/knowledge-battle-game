@@ -14,7 +14,7 @@
 
 ## 國文課直接用（不用下載、不用上傳）
 
-開啟 **[選課頁](https://uplilt31311227.github.io/knowledge-battle-game/lessons.html)**，點一課、選題型就能開打。收錄國高中國文 118 課，適合教室大屏觸控。
+開啟 **[選課頁](https://uplilt31311227.github.io/knowledge-battle-game/lessons.html)**，點一課、選題型就能開打。收錄國高中國文 118 課，適合教室大屏觸控；手機、平板直拿時會自動轉成橫向顯示。
 
 ## 怎麼跑（用自己的題庫）
 

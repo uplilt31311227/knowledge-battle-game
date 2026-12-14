@@ -27,6 +27,7 @@
 ```
 ├── index.html          # 主頁面
 ├── lessons.html        # 選課頁（讀 題庫/index.json）
+├── landscape.js        # 手機平板自動橫向
 ├── style.css           # 樣式
 ├── main.js             # 遊戲邏輯
 ├── assets/
@@ -51,4 +52,4 @@
 
 ## 當前版本
 
-**v1.9.0** - 新增選課頁 `lessons.html`，點選課次即載入內建題庫
+**v1.10.0** - 手機、平板自動橫向（`landscape.js`）
